@@ -1,0 +1,105 @@
+<div class="books-container">
+  <div class="header">
+    <h2>Gestión de Libros</h2>
+    <button class="btn-create" (click)="createBook()">+ Nuevo Libro</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Cargando libros...</div>
+  <div *ngIf="error" class="error-message">{{ error }}</div>
+
+  <div *ngIf="(showEditForm || showCreateForm) && editingBook" class="edit-form">
+    <h3>{{ showCreateForm ? 'Crear' : 'Editar' }} Libro</h3>
+    <form (ngSubmit)="saveBook()">
+      <div>
+        <label>Título:</label>
+        <input type="text" [(ngModel)]="editingBook.titulo" name="titulo" required>
+      </div>
+      <div>
+        <label>Editorial:</label>
+        <select [(ngModel)]="selectedEditorialId" name="editorial" required>
+          <option [ngValue]="null" disabled>Selecciona una editorial ({{ editorials.length }} disponibles)</option>
+          <option *ngFor="let e of editorials" [ngValue]="e.id">{{ e.nombre }}</option>
+        </select>
+        <div class="inline-form">
+          <input
+            type="text"
+            placeholder="Nueva editorial"
+            [(ngModel)]="newEditorialName"
+            name="newEditorial"
+          >
+          <button type="button" (click)="addNewEditorial()" [disabled]="addingEditorial">
+            {{ addingEditorial ? 'Guardando...' : 'Añadir editorial' }}
+          </button>
+        </div>
+      </div>
+      <div>
+        <label>Género:</label>
+        <select [(ngModel)]="selectedGeneroId" name="genero" required>
+          <option [ngValue]="null" disabled>Selecciona un género</option>
+          <option *ngFor="let g of generos" [ngValue]="g.id">{{ g.nombre }}</option>
+        </select>
+        <div class="inline-form">
+          <input
+            type="text"
+            placeholder="Nuevo género"
+            [(ngModel)]="newGeneroName"
+            name="newGenero"
+          >
+          <button type="button" (click)="addNewGenero()" [disabled]="addingGenero">
+            {{ addingGenero ? 'Guardando...' : 'Añadir género' }}
+          </button>
+        </div>
+      </div>
+      <div>
+        <label>Autores:</label>
+        <select multiple [(ngModel)]="selectedAuthorIds" name="autores" required>
+          <option *ngFor="let a of authors" [ngValue]="a.id">{{ a.nombre }}</option>
+        </select>
+        <small class="help-text">Mantén presionada la tecla Ctrl o Cmd para seleccionar múltiples autores.</small>
+        <div class="inline-form">
+          <input
+            type="text"
+            placeholder="Nuevo autor"
+            [(ngModel)]="newAuthorName"
+            name="newAuthor"
+          >
+          <button type="button" (click)="addNewAuthor()" [disabled]="addingAuthor">
+            {{ addingAuthor ? 'Guardando...' : 'Añadir autor' }}
+          </button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="action-btn action-save" [disabled]="submitting">
+          {{ submitting ? 'Guardando...' : 'Guardar' }}
+        </button>
+        <button type="button" (click)="cancelEdit()" class="action-btn action-cancel">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="!loading && !error" class="books-grid">
+    <div *ngFor="let b of books" class="book-card">
+      <div class="book-title">{{ b.titulo }}</div>
+      <div class="book-info">
+        <strong>Autor(es):</strong> {{ getAuthorsString(b) }}
+      </div>
+      <div class="book-info">
+        <strong>Editorial:</strong> {{ getEditorialName(b) }}
+      </div>
+      <div class="book-info">
+        <strong>Ejemplares disponibles:</strong> 
+        <span [class.stock-low]="b.stockDisponible === 0" [class.stock-medium]="b.stockDisponible > 0 && b.stockDisponible < 3">
+          {{ b.stockDisponible }}
+        </span>
+      </div>
+      <div class="book-actions">
+        <button class="action-btn action-edit" (click)="editBook(b)">Editar</button>
+        <button class="action-btn action-delete" (click)="deleteBook(b)">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !error && books.length === 0" class="no-books">
+    No hay libros registrados.
+  </div>
+</div>
